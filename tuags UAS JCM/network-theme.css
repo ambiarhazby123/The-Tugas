@@ -1,0 +1,344 @@
+:root {
+    color-scheme: dark !important;
+    --network-primary: #755A30 !important;
+    --network-accent: #FFE6C8 !important;
+    --network-background: #000000 !important;
+    --network-surface: #101010 !important;
+    --network-text: #FFFFFF !important;
+    --network-muted: #A1A1AA !important;
+    --network-border: #27272A !important;
+
+    --bg-deep: #000000 !important;
+    --surface-glass: rgba(12, 12, 12, 0.9) !important;
+    --neon-red: #FFE6C8 !important;
+    --neon-glow: rgba(255, 230, 200, 0.28) !important;
+    --border-cyber: rgba(117, 90, 48, 0.55) !important;
+
+    --bg-cabinet: #000000 !important;
+    --bg-screen: #000000 !important;
+    --card-bg: #101010 !important;
+    --card-surface: #17130D !important;
+    --pac-blue: #755A30 !important;
+    --pac-blue-glow: rgba(117, 90, 48, 0.45) !important;
+    --pac-blue-dark: #4B3A21 !important;
+    --pac-yellow: #FFE6C8 !important;
+    --pac-yellow-glow: rgba(255, 230, 200, 0.4) !important;
+    --blinky-red: #FFE6C8 !important;
+    --blinky-glow: rgba(255, 230, 200, 0.4) !important;
+    --inky-cyan: #B89A6A !important;
+    --inky-glow: rgba(184, 154, 106, 0.35) !important;
+    --arcade-dim: #A1A1AA !important;
+    --arcade-border: #27272A !important;
+
+    --color-primary: #755A30 !important;
+    --color-primary-hover: #FFE6C8 !important;
+    --color-secondary: #000000 !important;
+    --color-accent: #FFE6C8 !important;
+    --color-bg: #000000 !important;
+    --color-bg-elevated: #0B0B0B !important;
+    --color-bg-panel: #101010 !important;
+    --color-surface: #101010 !important;
+    --color-surface-muted: #181818 !important;
+    --color-text-secondary: #A1A1AA !important;
+    --color-text-dark-muted: #A1A1AA !important;
+    --color-border: #27272A !important;
+    --color-border-subtle: rgba(117, 90, 48, 0.45) !important;
+
+    --bg: #000000 !important;
+    --fg: #FFFFFF !important;
+    --card: #101010 !important;
+    --light: #FFE6C8 !important;
+    --dark: #755A30 !important;
+    --mute: #A1A1AA !important;
+    --accent: #755A30 !important;
+    --line: #27272A !important;
+
+    --primary: #755A30 !important;
+    --primary-glow: rgba(117, 90, 48, 0.4) !important;
+    --secondary: #000000 !important;
+    --background: #000000 !important;
+    --border: rgba(117, 90, 48, 0.42) !important;
+    --surface: rgba(12, 12, 12, 0.9) !important;
+    --surface-hover: rgba(117, 90, 48, 0.16) !important;
+    --text-primary: #FFFFFF !important;
+    --text-secondary: #A1A1AA !important;
+
+    --pico-background-color: #000000 !important;
+    --pico-color: #FFFFFF !important;
+    --pico-card-background-color: #101010 !important;
+    --pico-card-sectioning-background-color: #0B0B0B !important;
+    --pico-muted-border-color: #27272A !important;
+    --pico-primary: #FFE6C8 !important;
+    --pico-primary-background: #755A30 !important;
+    --pico-primary-border: #755A30 !important;
+    --pico-form-element-background-color: #0B0B0B !important;
+    --pico-form-element-color: #FFFFFF !important;
+    --pico-form-element-border-color: #3A3328 !important;
+}
+
+html {
+    color-scheme: dark;
+    background: #000000;
+}
+
+body {
+    color: #FFFFFF;
+    background:
+        radial-gradient(circle at 78% 34%, rgba(117, 90, 48, 0.14), transparent 22rem),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        #000000 !important;
+    background-size: auto, 32px 32px, 32px 32px, auto !important;
+}
+
+body :is(input, textarea, select) {
+    color-scheme: dark;
+}
+
+body :is(input:not([type="file"]), textarea, select) {
+    color: #FFFFFF;
+    background-color: #0B0B0B;
+    border-color: #3A3328;
+}
+
+.ambient-backdrop {
+    background:
+        radial-gradient(ellipse 52% 42% at 22% 14%, rgba(117, 90, 48, 0.18), transparent 68%),
+        radial-gradient(ellipse 48% 45% at 82% 84%, rgba(255, 230, 200, 0.08), transparent 65%),
+        radial-gradient(circle at 50% 50%, rgba(20, 16, 10, 0.65), #000000 82%) !important;
+}
+
+.ambient-dither {
+    background-image: radial-gradient(rgba(255, 230, 200, 0.18) 1px, transparent 1px) !important;
+}
+
+body.network-tetris .btn-primary,
+body.network-tetris .touch-btn.hard-drop {
+    color: #17110A !important;
+    background: linear-gradient(145deg, #FFE6C8, #B89A6A) !important;
+    border-color: #FFE6C8 !important;
+    box-shadow: 0 0 20px rgba(117, 90, 48, 0.35) !important;
+}
+
+body.network-tetris .btn-secondary,
+body.network-tetris .btn-danger,
+body.network-tetris .touch-btn {
+    color: #FFE6C8 !important;
+    background-color: #101010 !important;
+    border-color: #755A30 !important;
+}
+
+body.network-crossword .title-mark {
+    background: linear-gradient(145deg, #755A30, #4B3A21) !important;
+    border-color: #FFE6C8 !important;
+    box-shadow: 0 0 18px rgba(117, 90, 48, 0.4), 0 8px 18px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.network-crossword h1,
+body.network-crossword h2 {
+    color: #FFE6C8 !important;
+    text-shadow: 0 0 12px rgba(117, 90, 48, 0.35) !important;
+}
+
+body.network-crossword button {
+    color: #FFE6C8 !important;
+    background: linear-gradient(145deg, #755A30, #4B3A21) !important;
+    border-color: #755A30 !important;
+    box-shadow: 0 0 14px rgba(117, 90, 48, 0.3) !important;
+}
+
+body.network-crossword button:hover {
+    color: #17110A !important;
+    background: #FFE6C8 !important;
+}
+
+body.network-crossword #cur,
+body.network-crossword #gw,
+body.network-crossword #cl {
+    background-color: #0B0B0B !important;
+    border-color: #3A3328 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.network-crossword .c {
+    background: #000000 !important;
+}
+
+body.network-crossword .f {
+    background: #101010 !important;
+    border-color: #27272A !important;
+}
+
+body.network-crossword .f.h,
+body.network-crossword li.on {
+    background: #211A10 !important;
+}
+
+body.network-crossword .f.s {
+    background: #755A30 !important;
+    border-color: #FFE6C8 !important;
+}
+
+body.network-crossword #st,
+body.network-crossword li {
+    color: #A1A1AA !important;
+}
+
+body.network-garden {
+    color: #FFFFFF;
+}
+
+body.network-garden .topbar,
+body.network-garden .upload-card,
+body.network-garden .asset-card {
+    color: #FFFFFF;
+    background: rgba(10, 10, 10, 0.92);
+    border-color: #27272A;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+body.network-garden .brand-icon {
+    color: #FFE6C8;
+    background: linear-gradient(135deg, #755A30, #4B3A21);
+    box-shadow: 0 5px 16px rgba(117, 90, 48, 0.25);
+}
+
+body.network-garden .brand h1,
+body.network-garden .welcome h2,
+body.network-garden .section-title h3,
+body.network-garden .asset-heading h3,
+body.network-garden .empty h4 {
+    color: #FFE6C8;
+}
+
+body.network-garden .brand p,
+body.network-garden .welcome p,
+body.network-garden .section-title p,
+body.network-garden .file-info,
+body.network-garden .empty,
+body.network-garden footer {
+    color: #A1A1AA;
+}
+
+body.network-garden .top-badge,
+body.network-garden .asset-count,
+body.network-garden .section-icon,
+body.network-garden .media-box {
+    color: #FFE6C8;
+    background: #17130D;
+}
+
+body.network-garden label {
+    color: #D6C1A3;
+}
+
+body.network-garden input[type="text"],
+body.network-garden input[type="file"] {
+    color: #FFFFFF;
+    background: #080808;
+    border-color: #3A3328;
+}
+
+body.network-garden input[type="text"]:focus {
+    border-color: #755A30;
+    box-shadow: 0 0 0 3px rgba(117, 90, 48, 0.2);
+}
+
+body.network-garden .upload-btn,
+body.network-garden .open-btn {
+    color: #17110A;
+    background: #FFE6C8;
+    border-color: #FFE6C8;
+}
+
+body.network-garden .audio-card,
+body .flashcard-grid .flashcard-btn {
+    color: #FFE6C8;
+    background: #17130D;
+    border-color: #755A30;
+}
+
+body .flashcard-grid .flashcard-btn:hover {
+    color: #17110A;
+    background: #FFE6C8;
+}
+
+body.network-garden td b {
+    color: #FFE6C8 !important;
+}
+
+body.network-garden .table-wrapper,
+body.network-garden table {
+    background: #080808;
+    border-color: #27272A;
+}
+
+body.network-garden th {
+    color: #FFE6C8;
+    background: #755A30;
+}
+
+body.network-garden td {
+    color: #E4E4E7;
+    border-color: #27272A;
+}
+
+body.network-garden tbody tr:hover {
+    background: #17130D;
+}
+
+body.network-garden .preview,
+body.network-garden .type-badge {
+    border-color: #3A3328;
+    background: #17130D;
+    color: #FFE6C8;
+}
+
+body.bg-slate-50 {
+    color: #FFFFFF !important;
+}
+
+body.bg-slate-50 .bg-white {
+    background-color: #0B0B0B !important;
+}
+
+body.bg-slate-50 .bg-slate-50:not(body) {
+    background-color: #080808 !important;
+}
+
+body.bg-slate-50 .bg-slate-100 {
+    background-color: #202020 !important;
+}
+
+body.bg-slate-50 .text-slate-950,
+body.bg-slate-50 .text-slate-900,
+body.bg-slate-50 .text-slate-700 {
+    color: #FFFFFF !important;
+}
+
+body.bg-slate-50 .text-slate-500,
+body.bg-slate-50 .text-slate-400 {
+    color: #A1A1AA !important;
+}
+
+body.bg-slate-50 .text-indigo-600 {
+    color: #FFE6C8 !important;
+}
+
+body.bg-slate-50 .bg-indigo-600 {
+    background-color: #755A30 !important;
+}
+
+body.bg-slate-50 .border-slate-200,
+body.bg-slate-50 .border-slate-100,
+body.bg-slate-50 .border-gray-200 {
+    border-color: #27272A !important;
+}
+
+body.bg-slate-50 button.hover\:border-indigo-500:hover {
+    border-color: #FFE6C8 !important;
+}
+
+body.bg-slate-50 button.hover\:bg-indigo-50:hover {
+    background-color: #17130D !important;
+}
