@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="id" data-type="software">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="gaming">
+<meta name="theme-color" content="#080000">
+<title>SNAKE.ARCADE · 2D Merah Hitam</title>
+<meta name="description" content="Snake arcade 2D halus warna merah hitam: tampilan modern smooth, tanpa pixel, glow merah elegan.">
+
+<!-- Google Font: Inter untuk tampilan 2D halus, bukan pixel -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   TEMA: 2D SMOOTH MERAH HITAM
+   - Palet: Hitam pekat (#000000 / #0a0000)
+   - Aksen: Merah (#ff1a1a), Merah Tua (#8b0000), Merah Terang (#ff4d4d)
+   - Efek: Glow merah lembut, gradient halus, tanpa pixel, tanpa scanline
+   ========================================================================== */
+:root {
+    --bg-cabinet: #0a0000;
+    --bg-screen: #000000;
+    --card-bg: #120505;
+    --card-surface: #1a0808;
+    
+    --pac-blue: #cc0000;
+    --pac-blue-glow: rgba(255, 26, 26, 0.6);
+    --pac-blue-dark: #5a0000;
+    
+    --pac-yellow: #ff1a1a;
+    --pac-yellow-glow: rgba(255, 26, 26, 0.6);
+    
+    --blinky-red: #ff1a1a;
+    --blinky-glow: rgba(255, 26, 26, 0.6);
+    
+    --inky-cyan: #ff4d4d;
+    --inky-glow: rgba(255, 77, 77, 0.5);
+    
+    --arcade-white: #ffffff;
+    --arcade-dim: #b08a8a;
+    --arcade-border: #3a0a0a;
+    
+    --font-arcade: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-mono: 'Inter', system-ui, sans-serif;
+    
+    --border-maze: 2px solid var(--pac-blue);
+    --glow-maze: 0 0 14px var(--pac-blue-glow), inset 0 0 8px rgba(255, 26, 26, 0.18);
+    --glow-yellow: 0 0 12px var(--pac-yellow-glow);
+    --glow-red: 0 0 12px var(--blinky-glow);
+    --glow-cyan: 0 0 10px var(--inky-glow);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+html {
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+    background-color: var(--bg-cabinet);
+}
+
+body {
+    font-family: var(--font-arcade);
+    background: var(--bg-cabinet);
+    background-image: 
+        radial-gradient(circle at 50% 20%, #2a0505 0%, #0a0000 70%);
+    color: var(--arcade-white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px env(safe-area-inset-bottom, 24px);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Aksesibilitas: Skip link */
+.skip-link {
+    position: absolute;
+    left: 12px;
+    top: -100px;
+    z-index: 100;
+    background: var(--pac-yellow);
+    color: #fff;
+    border: 2px solid var(--arcade-white);
+    padding: 10px 14px;
+    font-family: var(--font-arcade);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 8px;
+}
+.skip-link:focus {
+    top: 12px;
+}
+
+/* App Shell */
+.app-shell {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Header */
+header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    background: var(--card-bg);
+    border: var(--border-maze);
+    box-shadow: var(--glow-maze);
+    padding: 12px 18px;
+    border-radius: 16px;
+    position: relative;
+}
+
+header::before {
+    content: "● SNAKE 2D • MERAH HITAM ●";
+    position: absolute;
+    top: -9px;
+    left: 20px;
+    background: var(--card-bg);
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--pac-yellow);
+    letter-spacing: 0.08em;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-mark {
+    width: 44px;
+    height: 44px;
+    background: #000;
+    border: 2px solid var(--pac-yellow);
+    box-shadow: 0 0 8px var(--pac-yellow-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--pac-yellow);
+    flex: none;
+    border-radius: 12px;
+}
+
+.arcade-title {
+    font-family: var(--font-arcade);
+    font-size: clamp(20px, 3.8vw, 26px);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1;
+}
+
+.arcade-title .title-snake {
+    color: var(--pac-yellow);
+    text-shadow: 0 0 10px var(--pac-yellow-glow);
+}
+
+.arcade-title .title-badge {
+    background: var(--blinky-red);
+    color: var(--arcade-white);
+    border: 2px solid #fff;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 8px var(--blinky-glow);
+    border-radius: 999px;
+    animation: pulseBadge 1.8s infinite ease-in-out;
+}
+
+@keyframes pulseBadge {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(0.96); }
+}
+
+/* Kontrol Atas */
+.controls-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+button,
+select {
+    font-family: var(--font-arcade);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    background: #1a0505;
+    color: var(--inky-cyan);
+    border: 2px solid var(--pac-blue);
+    box-shadow: 0 0 8px rgba(255, 26, 26, 0.35);
+    min-height: 44px;
+    padding: 0 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    transition: all 0.15s ease;
+}
+
+button:hover:not(:disabled),
+select:hover {
+    background: var(--pac-blue);
+    color: var(--arcade-white);
+    border-color: var(--inky-cyan);
+    box-shadow: 0 0 14px var(--inky-glow);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 0 4px var(--pac-blue);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    background: #111111;
+    color: #6a6a6a;
+    border-color: #2a2a2a;
+    box-shadow: none;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--pac-yellow);
+    outline-offset: 3px;
+}
+
+.select-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.select-wrap::after {
+    content: "▼";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: var(--inky-cyan);
+    pointer-events: none;
+}
+
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 32px;
+}
+
+/* ==========================================================================
+   CONSOLE GRID & MONITOR 2D
+   ========================================================================== */
+.console-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 20px;
+    align-items: start;
+}
+
+.board-panel {
+    background: #0d0303;
+    border: var(--border-maze);
+    box-shadow: var(--glow-maze);
+    padding: 14px;
+    border-radius: 20px;
+    position: relative;
+}
+
+.canvas-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 2px solid #2a0505;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--bg-screen);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+/* Lapisan 2D halus - tanpa scanline pixel, cuma vignette lembut */
+.canvas-wrapper::after {
+    content: " ";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at center, transparent 65%, rgba(0, 0, 0, 0.45) 100%);
+    z-index: 4;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: auto;
+}
+
+/* ==========================================================================
+   OVERLAYS (START, PAUSE, GAME OVER)
+   ========================================================================== */
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 0, 0, 0.92);
+    color: var(--arcade-white);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 10;
+    backdrop-filter: blur(2px);
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.overlay-icon {
+    width: 48px;
+    height: 48px;
+    background: #000;
+    border: 2px solid var(--pac-yellow);
+    box-shadow: var(--glow-yellow);
+    color: var(--pac-yellow);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    border-radius: 14px;
+}
+
+.overlay h2 {
+    font-family: var(--font-arcade);
+    font-size: clamp(19px, 4vw, 24px);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1.4;
+    margin-bottom: 14px;
+    color: var(--pac-yellow);
+    text-shadow: var(--glow-yellow);
+}
+
+.overlay p {
+    font-size: 13px;
+    color: var(--arcade-dim);
+    margin-bottom: 22px;
+    max-width: 320px;
+    line-height: 1.8;
+}
+
+.overlay .btn-primary {
+    background: var(--pac-yellow);
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 16px var(--pac-yellow-glow), 0 4px 0 #7a0000;
+    min-height: 48px;
+    padding: 0 24px;
+    font-size: 14px;
+    font-weight: 800;
+    border-radius: 999px;
+    animation: blinkCoin 1.4s infinite alternate;
+}
+
+@keyframes blinkCoin {
+    0% { box-shadow: 0 0 10px var(--pac-yellow-glow), 0 4px 0 #7a0000; }
+    100% { box-shadow: 0 0 22px var(--pac-yellow-glow), 0 4px 0 #7a0000; }
+}
+
+.overlay .btn-primary:hover:not(:disabled) {
+    background: #ffffff;
+    color: #000000;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 4px 0 #999;
+}
+
+.overlay .btn-primary:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 0 8px var(--pac-yellow-glow);
+}
+
+.overlay .btn-amber {
+    background: var(--inky-cyan);
+    color: #fff;
+    border-color: #fff;
+    box-shadow: 0 0 14px var(--inky-glow), 0 4px 0 #7a0000;
+    animation: none;
+}
+.overlay .btn-amber:hover:not(:disabled) {
+    background: #fff;
+    color: #000;
+}
+
+.final-score-card {
+    background: #000000;
+    color: var(--arcade-white);
+    border: 2px solid var(--pac-blue);
+    box-shadow: var(--glow-maze);
+    padding: 10px 16px;
+    width: 100%;
+    max-width: 270px;
+    margin-bottom: 22px;
+    border-radius: 14px;
+}
+
+.final-score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    padding: 8px 0;
+}
+
+.final-score-row + .final-score-row {
+    border-top: 1px dashed var(--arcade-border);
+}
+
+.final-score-row span:first-child {
+    color: var(--arcade-dim);
+}
+
+.final-score-row span:last-child {
+    font-family: var(--font-mono);
+    color: var(--pac-yellow);
+    text-shadow: 0 0 8px var(--pac-yellow-glow);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+/* ==========================================================================
+   SIDEBAR
+   ========================================================================== */
+.side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--card-bg);
+    border: var(--border-maze);
+    box-shadow: var(--glow-maze);
+    padding: 12px;
+    border-radius: 16px;
+}
+
+.score-box {
+    background: #000000;
+    border: 1px solid var(--arcade-border);
+    padding: 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-radius: 12px;
+}
+
+.score-box.is-score {
+    border-color: var(--blinky-red);
+    box-shadow: 0 0 8px rgba(255, 26, 26, 0.35);
+}
+
+.score-box.is-high {
+    border-color: var(--pac-yellow);
+    box-shadow: 0 0 8px rgba(255, 26, 26, 0.35);
+}
+
+.score-box.full-span {
+    grid-column: 1 / -1;
+    background: #000000;
+    border-color: var(--pac-blue);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+}
+
+.score-label {
+    font-family: var(--font-arcade);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--arcade-dim);
+}
+
+.score-box.is-score .score-label {
+    color: var(--blinky-red);
+    text-shadow: 0 0 6px var(--blinky-glow);
+}
+
+.score-box.is-high .score-label {
+    color: var(--pac-yellow);
+    text-shadow: 0 0 6px var(--pac-yellow-glow);
+}
+
+.score-box.full-span .score-label {
+    color: var(--inky-cyan);
+}
+
+.score-value {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--arcade-white);
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+}
+
+.score-box.is-score .score-value {
+    color: var(--arcade-white);
+}
+
+.score-box.is-high .score-value {
+    color: var(--pac-yellow);
+    text-shadow: 0 0 8px var(--pac-yellow-glow);
+}
+
+.score-box.full-span .score-value {
+    font-size: 14px;
+    color: var(--inky-cyan);
+    text-shadow: 0 0 6px var(--inky-glow);
+}
+
+.card {
+    background: var(--card-bg);
+    border: var(--border-maze);
+    box-shadow: var(--glow-maze);
+    padding: 14px;
+    border-radius: 16px;
+}
+
+.action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#pauseBtn {
+    width: 100%;
+    background: #000000;
+    color: var(--pac-yellow);
+    border: 2px solid var(--pac-yellow);
+    box-shadow: 0 0 10px var(--pac-yellow-glow);
+    min-height: 44px;
+    border-radius: 12px;
+}
+
+#pauseBtn:hover:not(:disabled) {
+    background: var(--pac-yellow);
+    color: #ffffff;
+}
+
+.instructions {
+    font-family: var(--font-arcade);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--arcade-dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--arcade-border);
+}
+
+.kbd-group {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.kbd {
+    background: #000000;
+    color: var(--inky-cyan);
+    border: 1px solid var(--pac-blue);
+    padding: 4px 7px;
+    font-family: var(--font-arcade);
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 6px;
+    box-shadow: 0 0 4px rgba(255, 26, 26, 0.4);
+}
+
+/* ==========================================================================
+   D-PAD 2D
+   ========================================================================== */
+.dpad-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.dpad-label {
+    width: 100%;
+    font-family: var(--font-arcade);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: var(--pac-yellow);
+    text-shadow: 0 0 6px var(--pac-yellow-glow);
+}
+
+.dpad-container {
+    width: 100%;
+    max-width: 190px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.dpad-btn {
+    aspect-ratio: 1 / 1;
+    min-height: 48px;
+    padding: 0;
+    background: radial-gradient(circle at 35% 35%, #2a0808, #0a0000);
+    border: 2px solid var(--pac-blue);
+    box-shadow: 0 4px 0 #000, 0 0 8px rgba(255, 26, 26, 0.4);
+    color: var(--inky-cyan);
+    touch-action: manipulation;
+    border-radius: 50%;
+    position: relative;
+}
+
+.dpad-btn:hover {
+    background: radial-gradient(circle at 35% 35%, #5a0a0a, #1a0505);
+    color: var(--pac-yellow);
+    border-color: var(--pac-yellow);
+    box-shadow: 0 4px 0 #000, 0 0 12px var(--pac-yellow-glow);
+}
+
+.dpad-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #000, 0 0 6px var(--pac-yellow);
+}
+
+.dpad-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    filter: drop-shadow(0 0 3px currentColor);
+}
+
+.dpad-center {
+    background: radial-gradient(circle at 40% 40%, #2a2a2a, #000000);
+    border: 2px solid #3a0a0a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    box-shadow: inset 0 0 6px #000;
+}
+
+.dpad-center::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background: var(--blinky-red);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--blinky-glow);
+}
+
+/* ==========================================================================
+   RESPONSIVITAS MOBILE
+   ========================================================================== */
+@media (max-width: 780px) {
+    body {
+        justify-content: flex-start;
+        padding: 14px 12px env(safe-area-inset-bottom, 16px);
+    }
+    .console-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    .dpad-container {
+        max-width: 220px;
+    }
+    .dpad-btn {
+        min-height: 54px;
+    }
+}
+
+@media (max-width: 420px) {
+    .arcade-title {
+        font-size: 18px;
+    }
+    .controls-top {
+        width: 100%;
+        justify-content: space-between;
+    }
+    button, select {
+        padding: 0 10px;
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button, select, .arcade-title .title-badge, .overlay .btn-primary {
+        animation: none !important;
+        transition: none !important;
+    }
+    button:active:not(:disabled),
+    .dpad-btn:active,
+    .overlay .btn-primary:active {
+        transform: none !important;
+    }
+}
+</style>
+<link rel="stylesheet" href="network-theme.css">
+</head>
+<body>
+    <a class="skip-link" href="#papan">Lewati ke permainan</a>
+
+    <div class="app-shell">
+        <header>
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <path d="M4 12a8 8 0 0 1 16 0v7l-3-2-3 2-2-2-2 2-3-2-3 2v-7z" fill="currentColor"></path>
+                        <circle cx="9" cy="11" r="1.5" fill="#000"></circle>
+                        <circle cx="15" cy="11" r="1.5" fill="#000"></circle>
+                    </svg>
+                </div>
+                <h1 class="arcade-title">
+                    <span class="title-snake">SNAKE</span>
+                    <span class="title-badge">2D • MERAH HITAM</span>
+                </h1>
+            </div>
+
+            <div class="controls-top">
+                <button id="soundToggle" aria-label="Matikan audio" aria-pressed="true">
+                    <svg id="soundIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <span id="soundText">Suara</span>
+                </button>
+
+                <div class="select-wrap">
+                    <select id="difficultySelect" aria-label="Tingkat kecepatan">
+                        <option value="EASY">Pelan</option>
+                        <option value="MEDIUM" selected>Normal</option>
+                        <option value="HARD">Cepat</option>
+                        <option value="INSANE">Gila</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <main class="console-grid" id="papan">
+            <section class="board-panel" aria-label="Papan permainan Snake 2D">
+                <div class="canvas-wrapper">
+                    <canvas id="gameCanvas" width="400" height="400" role="img" aria-label="Papan Snake 2D 20x20 petak."></canvas>
+
+                    <div id="startOverlay" class="overlay">
+                        <div class="overlay-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                                <polygon points="10,8 16,12 10,16"></polygon>
+                            </svg>
+                        </div>
+                        <h2>★ PLAYER ONE ★</h2>
+                        <p>Panah / WASD di keyboard, geser layar sentuh, atau tekan D-Pad. Tekan Spasi untuk Jeda.</p>
+                        <button id="startButton" class="btn-primary">MULAI MAIN</button>
+                    </div>
+
+                    <div id="pauseOverlay" class="overlay hidden">
+                        <h2>❚❚ PERMAINAN DIJEDA</h2>
+                        <p>Tekan Spasi atau tombol di bawah untuk melanjutkan misi.</p>
+                        <button id="resumeButton" class="btn-primary btn-amber">LANJUTKAN</button>
+                    </div>
+
+                    <div id="gameOverOverlay" class="overlay hidden">
+                        <h2 style="color: var(--blinky-red); text-shadow: var(--glow-red);">GAME OVER</h2>
+                        <p id="gameOverReason">Kamu menabrak dinding.</p>
+
+                        <div class="final-score-card">
+                            <div class="final-score-row">
+                                <span>SKOR</span>
+                                <span id="finalScore">0000</span>
+                            </div>
+                            <div class="final-score-row">
+                                <span>HIGH SCORE</span>
+                                <span id="finalHighScore">0000</span>
+                            </div>
+                        </div>
+
+                        <button id="restartButton" class="btn-primary">MAIN LAGI</button>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="side-panel" aria-label="Skor dan kontrol">
+                <div class="score-grid" role="status" aria-live="polite">
+                    <div class="score-box is-score">
+                        <span class="score-label">SKOR</span>
+                        <span id="scoreDisplay" class="score-value">0000</span>
+                    </div>
+                    <div class="score-box is-high">
+                        <span class="score-label">HIGH SCORE</span>
+                        <span id="highScoreDisplay" class="score-value">0000</span>
+                    </div>
+                    <div class="score-box full-span">
+                        <span class="score-label">PANJANG ULAR</span>
+                        <span id="lengthDisplay" class="score-value">3 SEGMEN</span>
+                    </div>
+                </div>
+
+                <div class="card action-stack">
+                    <button id="pauseBtn" disabled>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <rect x="5" y="4" width="4" height="16"></rect>
+                            <rect x="15" y="4" width="4" height="16"></rect>
+                        </svg>
+                        <span id="pauseBtnText">JEDA</span>
+                    </button>
+                    <div class="instructions">
+                        <span>KONTROL</span>
+                        <span class="kbd-group">
+                            <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card dpad-card">
+                    <span class="dpad-label">D-PAD JOYSTICK</span>
+                    <div class="dpad-container">
+                        <div></div>
+                        <button id="btnUp" class="dpad-btn" aria-label="Atas">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7l-6 7h12z"/></svg>
+                        </button>
+                        <div></div>
+
+                        <button id="btnLeft" class="dpad-btn" aria-label="Kiri">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12l7-6v12z"/></svg>
+                        </button>
+                        <div class="dpad-center" aria-hidden="true"></div>
+                        <button id="btnRight" class="dpad-btn" aria-label="Kanan">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12l-7-6v12z"/></svg>
+                        </button>
+
+                        <div></div>
+                        <button id="btnDown" class="dpad-btn" aria-label="Bawah">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17l6-7H6z"/></svg>
+                        </button>
+                        <div></div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const highScoreDisplay = document.getElementById('highScoreDisplay');
+            const lengthDisplay = document.getElementById('lengthDisplay');
+            const finalScore = document.getElementById('finalScore');
+            const finalHighScore = document.getElementById('finalHighScore');
+            const gameOverReason = document.getElementById('gameOverReason');
+
+            const startOverlay = document.getElementById('startOverlay');
+            const pauseOverlay = document.getElementById('pauseOverlay');
+            const gameOverOverlay = document.getElementById('gameOverOverlay');
+
+            const startButton = document.getElementById('startButton');
+            const resumeButton = document.getElementById('resumeButton');
+            const restartButton = document.getElementById('restartButton');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const pauseBtnText = document.getElementById('pauseBtnText');
+            const soundToggle = document.getElementById('soundToggle');
+            const soundIcon = document.getElementById('soundIcon');
+            const soundText = document.getElementById('soundText');
+            const difficultySelect = document.getElementById('difficultySelect');
+
+            const btnUp = document.getElementById('btnUp');
+            const btnDown = document.getElementById('btnDown');
+            const btnLeft = document.getElementById('btnLeft');
+            const btnRight = document.getElementById('btnRight');
+
+            const GRID_SIZE = 20;
+            const TILE_SIZE = canvas.width / GRID_SIZE;
+
+            // Palet Warna Canvas: 2D Merah Hitam
+            const COLOR_BG = '#000000';
+            const COLOR_GRID = '#1a0505';
+            const COLOR_PAC_YELLOW = '#FF1A1A';
+            const COLOR_PAC_ORANGE = '#FF4D4D';
+            const COLOR_PAC_CYAN = '#FF1A1A';
+            const COLOR_CHERRY_RED = '#FF1A1A';
+            const COLOR_CHERRY_STEM = '#22ff66';
+            const COLOR_POWER_PELLET = '#FFFFFF';
+
+            let snake = [
+                { x: 10, y: 10 },
+                { x: 9, y: 10 },
+                { x: 8, y: 10 }
+            ];
+            let food = { x: 15, y: 10, type: 'normal' };
+            let direction = { x: 1, y: 0 };
+            let nextDirection = { x: 1, y: 0 };
+
+            let score = 0;
+            let highScore = parseInt(localStorage.getItem('snake_2d_highscore')) || 0;
+
+            let gameInterval = null;
+            let isRunning = false;
+            let isPaused = false;
+            let soundEnabled = true;
+
+            const SPEED_SETTINGS = {
+                EASY: 140,
+                MEDIUM: 100,
+                HARD: 70,
+                INSANE: 45
+            };
+            let currentSpeed = SPEED_SETTINGS.MEDIUM;
+
+            let audioCtx = null;
+
+            function initAudioContext() {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            function playSoundEffect(type) {
+                if (!soundEnabled) return;
+                initAudioContext();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'eat') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'eat-special') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.setValueAtTime(880, now + 0.06);
+                    osc.frequency.setValueAtTime(1174.66, now + 0.12);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } else if (type === 'gameover') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.linearRampToValueAtTime(250, now + 0.15);
+                    osc.frequency.linearRampToValueAtTime(90, now + 0.4);
+                    gain.gain.setValueAtTime(0.24, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(987.77, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+                }
+            }
+
+            function updateScoreUI() {
+                scoreDisplay.textContent = score.toString().padStart(4, '0');
+                highScoreDisplay.textContent = highScore.toString().padStart(4, '0');
+                lengthDisplay.textContent = snake.length + ' SEGMEN';
+            }
+
+            function resetGame() {
+                snake = [
+                    { x: 10, y: 10 },
+                    { x: 9, y: 10 },
+                    { x: 8, y: 10 }
+                ];
+                direction = { x: 1, y: 0 };
+                nextDirection = { x: 1, y: 0 };
+                score = 0;
+                updateScoreUI();
+                spawnFood();
+            }
+
+            function startGame() {
+                playSoundEffect('click');
+                resetGame();
+
+                startOverlay.classList.add('hidden');
+                gameOverOverlay.classList.add('hidden');
+                pauseOverlay.classList.add('hidden');
+
+                isRunning = true;
+                isPaused = false;
+                pauseBtn.disabled = false;
+                pauseBtnText.textContent = 'JEDA';
+
+                currentSpeed = SPEED_SETTINGS[difficultySelect.value] || SPEED_SETTINGS.MEDIUM;
+
+                if (gameInterval) clearInterval(gameInterval);
+                gameInterval = setInterval(gameLoop, currentSpeed);
+                draw();
+            }
+
+            function pauseGame() {
+                if (!isRunning) return;
+
+                playSoundEffect('click');
+                if (isPaused) {
+                    isPaused = false;
+                    pauseOverlay.classList.add('hidden');
+                    pauseBtnText.textContent = 'JEDA';
+                    gameInterval = setInterval(gameLoop, currentSpeed);
+                } else {
+                    isPaused = true;
+                    pauseOverlay.classList.remove('hidden');
+                    pauseBtnText.textContent = 'LANJUT';
+                    clearInterval(gameInterval);
+                }
+            }
+
+            function triggerGameOver(reason) {
+                isRunning = false;
+                isPaused = false;
+                pauseBtn.disabled = true;
+                pauseBtnText.textContent = 'JEDA';
+                clearInterval(gameInterval);
+                playSoundEffect('gameover');
+
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('snake_2d_highscore', highScore);
+                    updateScoreUI();
+                }
+
+                gameOverReason.textContent = reason || "Kamu menabrak dinding.";
+                finalScore.textContent = score.toString().padStart(4, '0');
+                finalHighScore.textContent = highScore.toString().padStart(4, '0');
+
+                gameOverOverlay.classList.remove('hidden');
+            }
+
+            function spawnFood() {
+                let valid = false;
+                while (!valid) {
+                    const fx = Math.floor(Math.random() * GRID_SIZE);
+                    const fy = Math.floor(Math.random() * GRID_SIZE);
+                    const onSnake = snake.some(segment => segment.x === fx && segment.y === fy);
+                    if (!onSnake) {
+                        food.x = fx;
+                        food.y = fy;
+                        food.type = Math.random() < 0.2 ? 'special' : 'normal';
+                        valid = true;
+                    }
+                }
+            }
+
+            function gameLoop() {
+                direction = { ...nextDirection };
+
+                const head = {
+                    x: snake[0].x + direction.x,
+                    y: snake[0].y + direction.y
+                };
+
+                if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
+                    triggerGameOver("Kamu menabrak dinding.");
+                    return;
+                }
+
+                for (let i = 0; i < snake.length; i++) {
+                    if (snake[i].x === head.x && snake[i].y === head.y) {
+                        triggerGameOver("Kamu menabrak badan sendiri.");
+                        return;
+                    }
+                }
+
+                snake.unshift(head);
+
+                if (head.x === food.x && head.y === food.y) {
+                    if (food.type === 'special') {
+                        score += 30;
+                        playSoundEffect('eat-special');
+                    } else {
+                        score += 10;
+                        playSoundEffect('eat');
+                    }
+
+                    if (score > highScore) highScore = score;
+                    updateScoreUI();
+                    spawnFood();
+                } else {
+                    snake.pop();
+                }
+
+                draw();
+            }
+
+            // ==========================================================================
+            // CANVAS RENDERER: 2D HALUS MERAH HITAM - TANPA PIXEL
+            // ==========================================================================
+            function draw() {
+                // 1. Background 2D halus gradient hitam-merah
+                const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                bgGrad.addColorStop(0, '#0d0202');
+                bgGrad.addColorStop(1, '#000000');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // 2. Grid 2D halus (garis tipis, bukan titik pixel)
+                ctx.strokeStyle = 'rgba(255, 26, 26, 0.10)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (let i = 1; i < GRID_SIZE; i++) {
+                    const pos = i * TILE_SIZE + 0.5;
+                    ctx.moveTo(pos, 0);
+                    ctx.lineTo(pos, canvas.height);
+                    ctx.moveTo(0, pos);
+                    ctx.lineTo(canvas.width, pos);
+                }
+                ctx.stroke();
+
+                // 3. Render Makanan 2D Halus
+                const fx = food.x * TILE_SIZE;
+                const fy = food.y * TILE_SIZE;
+                const cx = fx + TILE_SIZE / 2;
+                const cy = fy + TILE_SIZE / 2;
+
+                if (food.type === 'special') {
+                    // Power Pellet Merah Emas - bulat halus + glow lembut
+                    ctx.save();
+                    ctx.shadowColor = COLOR_PAC_YELLOW;
+                    ctx.shadowBlur = 18;
+                    const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, TILE_SIZE * 0.45);
+                    grad.addColorStop(0, '#ffffff');
+                    grad.addColorStop(0.35, '#ff4d4d');
+                    grad.addColorStop(1, '#8b0000');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, TILE_SIZE * 0.38, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                    ctx.beginPath();
+                    ctx.arc(cx - 4, cy - 4, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else {
+                    // Apel Merah 2D Halus - bulat gradient
+                    ctx.save();
+                    ctx.shadowColor = COLOR_CHERRY_RED;
+                    ctx.shadowBlur = 12;
+                    const grad = ctx.createRadialGradient(cx - 4, cy - 5, 2, cx, cy, TILE_SIZE * 0.45);
+                    grad.addColorStop(0, '#ff7a7a');
+                    grad.addColorStop(0.5, '#ff1a1a');
+                    grad.addColorStop(1, '#5a0000');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, TILE_SIZE * 0.36, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    // Daun hijau halus
+                    ctx.fillStyle = '#22cc66';
+                    ctx.beginPath();
+                    ctx.ellipse(cx + 6, cy - 10, 5, 2.5, -0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Kilau putih halus
+                    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                    ctx.beginPath();
+                    ctx.ellipse(cx - 5, cy - 6, 3, 2, -0.6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // 4. Render Ular 2D Halus - Lingkaran, Bukan Kotak Pixel
+                snake.forEach((segment, index) => {
+                    const x = segment.x * TILE_SIZE;
+                    const y = segment.y * TILE_SIZE;
+                    const centerX = x + TILE_SIZE / 2;
+                    const centerY = y + TILE_SIZE / 2;
+
+                    ctx.save();
+                    if (index === 0) {
+                        // KEPALA ULAR: Bulat Merah Halus + Gradient
+                        const grad = ctx.createRadialGradient(centerX - 4, centerY - 4, 2, centerX, centerY, TILE_SIZE * 0.65);
+                        grad.addColorStop(0, '#ff6b6b');
+                        grad.addColorStop(0.55, '#ff1a1a');
+                        grad.addColorStop(1, '#8b0000');
+                        ctx.fillStyle = grad;
+                        ctx.shadowColor = 'rgba(255, 26, 26, 0.7)';
+                        ctx.shadowBlur = 14;
+                        ctx.beginPath();
+                        ctx.arc(centerX, centerY, TILE_SIZE * 0.46, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+
+                        // Mata 2D Halus
+                        let eye1 = { x: x + 10, y: y + 9 };
+                        let eye2 = { x: x + 20, y: y + 9 };
+                        if (direction.x === 1) { eye1 = { x: x + 20, y: y + 9 }; eye2 = { x: x + 20, y: y + 21 }; }
+                        else if (direction.x === -1) { eye1 = { x: x + 10, y: y + 9 }; eye2 = { x: x + 10, y: y + 21 }; }
+                        else if (direction.y === 1) { eye1 = { x: x + 9, y: y + 20 }; eye2 = { x: x + 21, y: y + 20 }; }
+                        else if (direction.y === -1) { eye1 = { x: x + 9, y: y + 10 }; eye2 = { x: x + 21, y: y + 10 }; }
+
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.beginPath();
+                        ctx.arc(eye1.x, eye1.y, 4.5, 0, Math.PI * 2);
+                        ctx.arc(eye2.x, eye2.y, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#000000';
+                        ctx.beginPath();
+                        ctx.arc(eye1.x + direction.x * 1.2, eye1.y + direction.y * 1.2, 2.2, 0, Math.PI * 2);
+                        ctx.arc(eye2.x + direction.x * 1.2, eye2.y + direction.y * 1.2, 2.2, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // Kilau kepala
+                        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+                        ctx.beginPath();
+                        ctx.arc(centerX - 6, centerY - 6, 3, 0, Math.PI * 2);
+                        ctx.fill();
+
+                    } else {
+                        // BADAN ULAR: Lingkaran halus merah-hitam berseling
+                        const isEven = index % 2 === 0;
+                        const grad = ctx.createRadialGradient(centerX - 3, centerY - 3, 1, centerX, centerY, TILE_SIZE * 0.6);
+                        if (isEven) {
+                            grad.addColorStop(0, '#ff4d4d');
+                            grad.addColorStop(1, '#8b0000');
+                        } else {
+                            grad.addColorStop(0, '#2a0a0a');
+                            grad.addColorStop(1, '#000000');
+                        }
+                        ctx.fillStyle = grad;
+                        ctx.shadowColor = isEven ? 'rgba(255, 26, 26, 0.5)' : 'rgba(0,0,0,0.6)';
+                        ctx.shadowBlur = 6;
+                        ctx.beginPath();
+                        ctx.arc(centerX, centerY, TILE_SIZE * 0.42, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                        // Kilau badan
+                        ctx.fillStyle = 'rgba(255,255,255,0.25)';
+                        ctx.beginPath();
+                        ctx.arc(centerX - 4, centerY - 4, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                });
+            }
+
+            function setDirection(newX, newY) {
+                if (newX !== 0 && direction.x === -newX) return;
+                if (newY !== 0 && direction.y === -newY) return;
+                nextDirection = { x: newX, y: newY };
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                    e.preventDefault();
+                }
+
+                if (!isRunning && (e.key === 'Enter' || e.key === ' ')) {
+                    if (!gameOverOverlay.classList.contains('hidden') || !startOverlay.classList.contains('hidden')) {
+                        startGame();
+                    }
+                    return;
+                }
+
+                switch (e.key) {
+                    case 'ArrowUp':
+                    case 'w':
+                    case 'W':
+                        setDirection(0, -1);
+                        break;
+                    case 'ArrowDown':
+                    case 's':
+                    case 'S':
+                        setDirection(0, 1);
+                        break;
+                    case 'ArrowLeft':
+                    case 'a':
+                    case 'A':
+                        setDirection(-1, 0);
+                        break;
+                    case 'ArrowRight':
+                    case 'd':
+                    case 'D':
+                        setDirection(1, 0);
+                        break;
+                    case ' ':
+                        pauseGame();
+                        break;
+                }
+            });
+
+            btnUp.addEventListener('click', () => setDirection(0, -1));
+            btnDown.addEventListener('click', () => setDirection(0, 1));
+            btnLeft.addEventListener('click', () => setDirection(-1, 0));
+            btnRight.addEventListener('click', () => setDirection(1, 0));
+
+            let touchStartX = 0, touchStartY = 0;
+            canvas.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+
+            canvas.addEventListener('touchend', (e) => {
+                const diffX = e.changedTouches[0].screenX - touchStartX;
+                const diffY = e.changedTouches[0].screenY - touchStartY;
+                if (Math.abs(diffX) > Math.abs(diffY)) {
+                    if (Math.abs(diffX) > 25) setDirection(diffX > 0 ? 1 : -1, 0);
+                } else {
+                    if (Math.abs(diffY) > 25) setDirection(0, diffY > 0 ? 1 : -1);
+                }
+            }, { passive: true });
+
+            startButton.addEventListener('click', startGame);
+            restartButton.addEventListener('click', startGame);
+            resumeButton.addEventListener('click', pauseGame);
+            pauseBtn.addEventListener('click', pauseGame);
+
+            soundToggle.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                if (soundEnabled) {
+                    soundText.textContent = "Suara";
+                    soundToggle.setAttribute('aria-pressed', 'true');
+                    soundToggle.setAttribute('aria-label', 'Matikan suara');
+                    soundIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+                    playSoundEffect('click');
+                } else {
+                    soundText.textContent = "Bisu";
+                    soundToggle.setAttribute('aria-pressed', 'false');
+                    soundToggle.setAttribute('aria-label', 'Nyalakan suara');
+                    soundIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><line x1="23" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2"></line><line x1="17" y1="9" x2="23" y2="15" stroke="currentColor" stroke-width="2"></line>';
+                }
+            });
+
+            difficultySelect.addEventListener('change', () => {
+                playSoundEffect('click');
+                if (isRunning && !isPaused) {
+                    currentSpeed = SPEED_SETTINGS[difficultySelect.value] || SPEED_SETTINGS.MEDIUM;
+                    clearInterval(gameInterval);
+                    gameInterval = setInterval(gameLoop, currentSpeed);
+                }
+            });
+
+            updateScoreUI();
+            draw();
+        });
+    </script>
+</body>
+</html>
